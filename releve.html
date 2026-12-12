@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a5fb4">
+<title>Rubalerte · relevé terrain</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  :root { --rouge:#c62828; --orange:#ef6c00; --jaune:#b38f00; --gris:#5f6368; --bleu:#1a5fb4; --vert:#2e7d32; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#202124; background:#fafafa; }
+  header { padding:8px 12px; background:#fff; border-bottom:1px solid #e0e0e0; position:sticky; top:0; z-index:1000; display:flex; align-items:center; gap:8px; }
+  header h1 { font-size:16px; margin:0; flex:1; }
+  header small { display:block; font-weight:normal; color:var(--gris); font-size:12px; }
+  button { font:inherit; cursor:pointer; }
+  .btn { border:1px solid #ccc; background:#fff; border-radius:8px; padding:8px 12px; }
+  .btn.prim { background:var(--bleu); color:#fff; border-color:var(--bleu); }
+  .btn.gros { width:100%; padding:14px; font-size:17px; margin:6px 0; }
+  .btn.danger { color:var(--rouge); border-color:#f3b4b4; }
+  #carte { height:46vh; min-height:260px; }
+  main { padding:8px 12px 40px; max-width:760px; margin:auto; }
+  h2 { font-size:15px; margin:16px 0 6px; }
+  .fiche { background:#fff; border:1px solid #e0e0e0; border-left:5px solid var(--gris); border-radius:6px; padding:8px 10px; margin:6px 0; display:flex; gap:8px; align-items:center; }
+  .fiche > div { flex:1; min-width:0; }
+  .fiche.en_cours { border-left-color:var(--rouge); } .fiche.bientot { border-left-color:var(--orange); } .fiche.plus_tard { border-left-color:var(--jaune); }
+  .fiche.fait { border-left-color:var(--vert); }
+  .fiche small, .gris { color:var(--gris); font-size:13px; }
+  input[type=search], input[type=text], input[type=date], textarea, select { font:inherit; width:100%; padding:9px; border:1px solid #ccc; border-radius:8px; background:#fff; }
+  textarea { min-height:70px; }
+  .avert { font-size:13px; color:var(--gris); background:#fff8e1; border:1px solid #ffe082; padding:8px 10px; border-radius:6px; margin-top:12px; }
+  /* formulaire plein écran */
+  #form { position:fixed; inset:0; background:#fafafa; z-index:2000; overflow-y:auto; display:none; }
+  #form .haut { position:sticky; top:0; background:#fff; border-bottom:1px solid #e0e0e0; padding:8px 12px; display:flex; gap:8px; align-items:center; z-index:1; }
+  #form .haut b { flex:1; }
+  #form .corps { padding:10px 12px 90px; max-width:760px; margin:auto; }
+  .rappel { background:#fff; border:1px solid #e0e0e0; border-radius:8px; padding:8px 10px; font-size:14px; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .choix label, .cases label { display:flex; align-items:center; gap:8px; background:#fff; border:2px solid #ddd; border-radius:10px; padding:12px 10px; font-size:15px; }
+  .choix input, .cases input { width:20px; height:20px; flex:none; }
+  .choix label:has(input:checked), .cases label:has(input:checked) { border-color:var(--bleu); background:#e8f0fe; }
+  .cases { display:grid; gap:6px; }
+  .grille2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .champ { margin:8px 0; } .champ > span { display:block; font-size:13px; color:var(--gris); margin-bottom:3px; }
+  .photos { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+  .photos div { position:relative; } .photos img { width:96px; height:96px; object-fit:cover; border-radius:6px; display:block; }
+  .photos button { position:absolute; top:2px; right:2px; border:0; border-radius:50%; width:26px; height:26px; background:rgba(0,0,0,.6); color:#fff; }
+  .bas { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #e0e0e0; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .bas .btn { margin:0; }
+  .cache { display:none !important; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 16px; border-radius:8px; z-index:3000; display:none; max-width:90vw; }
+  a { color:var(--bleu); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Relevé terrain<small id="compteur">…</small></h1>
+  <button class="btn prim" id="bExporter">Exporter</button>
+</header>
+<div id="carte"></div>
+<main>
+  <p class="gris" id="etatGps">Recherche de ta position…</p>
+  <button class="btn gros" id="bLibre">＋ Panneau qui n'est pas sur la carte</button>
+  <h2>Zones les plus proches</h2>
+  <div id="proches"></div>
+  <h2>Chercher une rue ou un n° d'arrêté</h2>
+  <input type="search" id="recherche" placeholder="ex. Paradis, T2606561">
+  <div id="resultats"></div>
+  <h2>Mes relevés sur ce téléphone</h2>
+  <div id="mesReleves"></div>
+  <button class="btn danger" id="bEffacer" style="margin-top:10px">Effacer les relevés déjà exportés</button>
+  <p class="avert">Les relevés et les photos restent <b>sur ce téléphone</b> (rien n'est envoyé sur Internet).
+  Pense à appuyer sur « Exporter » à la fin de chaque sortie et à envoyer le fichier sur le PC.
+  Si possible, évite les plaques et les visages sur les photos.</p>
+  <p class="gris" id="majZones"></p>
+</main>
+
+<div id="form">
+  <div class="haut"><button class="btn" id="bAnnuler">✕</button><b id="fTitre">Relevé</b></div>
+  <div class="corps">
+    <div class="rappel" id="fRappel"></div>
+
+    <h2>Sur place, tu vois :</h2>
+    <div class="choix" id="fConstat">
+      <label><input type="radio" name="constat" value="conforme"> Panneaux conformes à l'arrêté</label>
+      <label><input type="radio" name="constat" value="different"> Panneaux, mais différents</label>
+      <label><input type="radio" name="constat" value="absent"> Aucun panneau</label>
+      <label><input type="radio" name="constat" value="illisible"> Panneaux illisibles ou arrachés</label>
+    </div>
+
+    <h2>Photos</h2>
+    <div class="photos" id="fPhotos"></div>
+    <div class="grille2">
+      <button class="btn" id="bPhoto">📷 Prendre une photo</button>
+      <button class="btn" id="bGalerie">🖼 Depuis la galerie</button>
+    </div>
+    <input type="file" id="iPhoto" accept="image/*" capture="environment" class="cache">
+    <input type="file" id="iGalerie" accept="image/*" multiple class="cache">
+
+    <div id="blocSignal">
+      <h2>Ce qu'il y a sur place</h2>
+      <div class="cases" id="fSignal">
+        <label><input type="checkbox" value="arrete_papier"> Arrêté papier affiché</label>
+        <label><input type="checkbox" value="panneau_dates"> Panneau « stationnement interdit » avec dates</label>
+        <label><input type="checkbox" value="panneau_sans_dates"> Panneau sans dates</label>
+        <label><input type="checkbox" value="barrieres"> Barrières, rubalise, cônes</label>
+        <label><input type="checkbox" value="travaux_commences"> Travaux déjà commencés</label>
+        <label><input type="checkbox" value="zone_videe"> Places vides / voitures déjà enlevées</label>
+      </div>
+      <div class="champ" id="blocEtat"><span>État de l'affiche papier</span>
+        <select id="fEtat"><option value="">—</option><option value="bon">Bon</option>
+          <option value="abime">Abîmée mais lisible</option><option value="illisible">Illisible (pluie, soleil, arrachée)</option></select>
+      </div>
+    </div>
+
+    <div id="blocLu">
+      <h2 id="titreLu">Ce qui est écrit sur le panneau</h2>
+      <p class="gris" id="aideLu">Pré-rempli avec l'arrêté : corrige seulement ce qui diffère.</p>
+      <div class="champ"><span>N° d'arrêté (T…)</span><input type="text" id="fNumero" autocapitalize="characters"></div>
+      <div class="champ"><span>Rue</span><input type="text" id="fVoie"></div>
+      <div class="grille2">
+        <div class="champ"><span>Du</span><input type="date" id="fDebut"></div>
+        <div class="champ"><span>Au</span><input type="date" id="fFin"></div>
+      </div>
+      <div class="champ"><span>Horaires (vide = toute la journée)</span><input type="text" id="fHoraires" placeholder="ex. 7h-17h"></div>
+      <div class="champ"><span>Côté</span>
+        <select id="fCote"><option value="">Je ne sais pas</option><option value="pair">Côté pair</option>
+          <option value="impair">Côté impair</option><option value="deux">Des deux côtés</option></select>
+      </div>
+      <div class="champ"><span>Tronçon (numéros, carrefours)</span><input type="text" id="fTroncon" placeholder="ex. du n°12 au n°30"></div>
+    </div>
+
+    <div class="champ"><span>Commentaire</span><textarea id="fComment" placeholder="ce qui t'a surpris, ce qui manque…"></textarea></div>
+    <p class="gris" id="fPos"></p>
+    <button class="btn danger cache" id="bSupprimer">Supprimer ce relevé</button>
+  </div>
+  <div class="bas"><button class="btn prim gros" id="bEnregistrer">Enregistrer le relevé</button></div>
+</div>
+<div id="toast"></div>
+
+<script src="leaflet/leaflet.js"></script>
+<script>
+"use strict";
+const COUL = { en_cours:"#c62828", bientot:"#ef6c00", plus_tard:"#b38f00", non_placee:"#5f6368" };
+const LIB = { en_cours:"En cours", bientot:"Sous 7 jours", plus_tard:"Plus tard" };
+const COTE = { deux:"des deux côtés", pair:"côté pair", impair:"côté impair" };
+const CONSTAT = { conforme:"Conforme", different:"Différent", absent:"Aucun panneau", illisible:"Illisible" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const fr = d => d ? new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday:"short", day:"numeric", month:"short" }) : "?";
+const toast = t => { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 3500); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---------------------------------------------------------------- stockage local (IndexedDB)
+let db;
+function ouvrirBase() {
+  return new Promise((ok, ko) => {
+    const r = indexedDB.open("rubalerte-releves", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("releves", { keyPath:"id" }); r.result.createObjectStore("photos", { keyPath:"id" }); };
+    r.onsuccess = () => ok(db = r.result); r.onerror = () => ko(r.error);
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((ok, ko) => {
+    const t = db.transaction(store, mode), s = t.objectStore(store); let res;
+    const r = fn(s); if (r) r.onsuccess = () => res = r.result;
+    t.oncomplete = () => ok(res); t.onerror = () => ko(t.error); t.onabort = () => ko(t.error);
+  });
+}
+const tous = store => tx(store, "readonly", s => s.getAll());
+const lire = (store, id) => tx(store, "readonly", s => s.get(id));
+const ecrire = (store, obj) => tx(store, "readwrite", s => s.put(obj));
+const effacer = (store, id) => tx(store, "readwrite", s => s.delete(id));
+
+// ---------------------------------------------------------------- zones
+let D = null, zones = [], releves = [], maPos = null;
+const cleZone = z => [z.num, z.voie, z.debut, z.fin, z.de, z.a].join("|");
+
+async function chargerZones() {
+  try {
+    const r = await fetch("zones.json?t=" + Date.now(), { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    D = await r.json(); localStorage.setItem("zones", JSON.stringify(D));
+  } catch (e) {
+    D = JSON.parse(localStorage.getItem("zones") || "null");
+    if (D) toast("Hors ligne : zones de la dernière visite");
+  }
+  if (!D) { $("majZones").textContent = "Zones indisponibles (pas de réseau). Les relevés libres marchent quand même."; return; }
+  $("majZones").textContent = "Zones mises à jour le " + D.maj + ".";
+  zones = D.zones.map(z => ({ ...z, cle:cleZone(z) }))
+    .concat((D.non_placees || []).map(z => ({ ...z, statut:z.statut, non_placee:true, cle:cleZone(z) })));
+}
+
+// ---------------------------------------------------------------- carte
+const carte = L.map("carte").setView([43.275, 5.385], 14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, attribution:"© OpenStreetMap" }).addTo(carte);
+const calque = L.layerGroup().addTo(carte), calqueReleves = L.layerGroup().addTo(carte);
+let marqueMoi = null, cercleMoi = null;
+
+function texteZone(z) {
+  const ou = z.de && z.a ? `entre ${esc(z.de)} et ${esc(z.a)}` : z.de ? `au niveau du ${esc(z.de)}` : "";
+  return `<b>${esc(z.voie)}</b> ${esc(COTE[z.cote] || "")} ${ou}${z.emplacement ? " (" + esc(z.emplacement) + ")" : ""}<br>
+    ${z.debut === z.fin ? "Le " + fr(z.debut) : "Du " + fr(z.debut) + " au " + fr(z.fin)}${z.horaires ? ", " + esc(z.horaires) : ", 24 h/24"}
+    <br><small>Arrêté ${esc(z.num)}${z.scan ? ` · <a href="${esc(z.scan)}" target="_blank" rel="noopener">voir le scan</a>` : ""}</small>`;
+}
+function dejaReleve(z) { return releves.filter(r => r.zone && r.zone.cle === z.cle); }
+
+function dessiner() {
+  calque.clearLayers(); const limites = [];
+  zones.filter(z => z.geo).forEach(z => {
+    const g = z.geo, c = COUL[z.statut], fait = dejaReleve(z).length;
+    const opt = { color:c, weight:fait ? 4 : 8, opacity:.85, dashArray:g.precision === "bonne" ? null : "8 8" };
+    const couche = g.type === "ligne" && g.points.length > 1 ? L.polyline(g.points, opt)
+      : g.type === "cercle" ? L.circle(g.points[0], { ...opt, weight:3, radius:g.rayon, fillOpacity:.25 })
+      : L.circleMarker(g.points[0], { ...opt, weight:3, radius:10, fillOpacity:.4 });
+    const div = document.createElement("div");
+    div.innerHTML = texteZone(z) + `<br>${fait ? `<small>✔ ${fait} relevé(s) déjà fait(s)</small><br>` : ""}`;
+    const b = document.createElement("button"); b.className = "btn prim"; b.style.marginTop = "6px";
+    b.textContent = "Faire un relevé ici"; b.onclick = () => ouvrirForm({ zone:z });
+    div.appendChild(b);
+    couche.bindPopup(div).addTo(calque);
+    g.points.forEach(p => limites.push(p));
+  });
+  if (limites.length && !dessiner.fait) { carte.fitBounds(limites, { padding:[20, 20], maxZoom:16 }); dessiner.fait = true; }
+  calqueReleves.clearLayers();
+  releves.filter(r => r.position).forEach(r => L.circleMarker([r.position.lat, r.position.lon],
+    { radius:6, color:"#2e7d32", fillColor:"#66bb6a", fillOpacity:1, weight:2 })
+    .bindPopup(`Relevé ${esc(CONSTAT[r.constat] || "")}<br><small>${new Date(r.cree_le).toLocaleString("fr-FR")}</small>`).addTo(calqueReleves));
+}
+
+function distance(a, b) {
+  const dlat = (b[0] - a[0]) * Math.PI / 180, dlon = (b[1] - a[1]) * Math.PI / 180 * Math.cos(a[0] * Math.PI / 180);
+  return 6371000 * Math.hypot(dlat, dlon);
+}
+function distZone(z) {
+  if (!maPos || !z.geo) return Infinity;
+  return Math.min(...z.geo.points.map(p => distance([maPos.lat, maPos.lon], p)));
+}
+function ficheZone(z, d) {
+  const fait = dejaReleve(z).length;
+  const div = document.createElement("div");
+  div.className = "fiche " + (fait ? "fait" : z.statut);
+  div.innerHTML = `<div><small>${LIB[z.statut] || ""} · ${esc(z.arr)}${isFinite(d) ? " · " + (d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km") : ""}
+    ${z.non_placee ? " · pas sur la carte" : ""}${fait ? " · ✔ relevé" : ""}</small><br>${texteZone(z)}</div>`;
+  const b = document.createElement("button"); b.className = "btn prim"; b.textContent = "Relever";
+  b.onclick = () => ouvrirForm({ zone:z }); div.appendChild(b);
+  return div;
+}
+function listes() {
+  const p = $("proches"); p.innerHTML = "";
+  const tri = zones.filter(z => z.geo).map(z => [z, distZone(z)]).sort((a, b) => a[1] - b[1]).slice(0, 6);
+  if (!maPos) p.innerHTML = `<p class="gris">Active la localisation pour voir les zones autour de toi.</p>`;
+  else tri.forEach(([z, d]) => p.appendChild(ficheZone(z, d)));
+  chercher();
+}
+function chercher() {
+  const q = $("recherche").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const r = $("resultats"); r.innerHTML = "";
+  if (q.length < 2) return;
+  zones.filter(z => [z.voie, z.num, z.titre, z.de, z.a].join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q))
+    .slice(0, 15).forEach(z => r.appendChild(ficheZone(z, distZone(z))));
+  if (!r.children.length) r.innerHTML = `<p class="gris">Rien trouvé. Utilise « Panneau qui n'est pas sur la carte ».</p>`;
+}
+$("recherche").oninput = chercher;
+
+// ---------------------------------------------------------------- position
+function suivrePosition() {
+  if (!navigator.geolocation) { $("etatGps").textContent = "Pas de localisation sur ce navigateur."; return; }
+  navigator.geolocation.watchPosition(p => {
+    const premier = !maPos;
+    maPos = { lat:p.coords.latitude, lon:p.coords.longitude, precision_m:Math.round(p.coords.accuracy) };
+    $("etatGps").textContent = `Position trouvée (à ${maPos.precision_m} m près).`;
+    const ll = [maPos.lat, maPos.lon];
+    if (!marqueMoi) { marqueMoi = L.circleMarker(ll, { radius:8, color:"#fff", weight:3, fillColor:"#1a73e8", fillOpacity:1 }).addTo(carte);
+      cercleMoi = L.circle(ll, { radius:maPos.precision_m, color:"#1a73e8", weight:1, fillOpacity:.1 }).addTo(carte); }
+    else { marqueMoi.setLatLng(ll); cercleMoi.setLatLng(ll).setRadius(maPos.precision_m); }
+    if (premier) { carte.setView(ll, 17); listes(); }
+    else if (!listes.t) listes.t = setTimeout(() => { listes.t = null; listes(); }, 15000);
+  }, e => { $("etatGps").textContent = "Localisation refusée ou indisponible : " + e.message; listes(); },
+  { enableHighAccuracy:true, maximumAge:10000, timeout:30000 });
+}
+
+// ---------------------------------------------------------------- photos
+async function reduire(fichier) {
+  // On garde une bonne définition pour pouvoir relire une affiche abîmée (2560 px max, JPEG 88 %)
+  const img = await createImageBitmap(fichier, { imageOrientation:"from-image" });
+  const MAX = 2560, k = Math.min(1, MAX / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.88));
+}
+
+// ---------------------------------------------------------------- formulaire
+let enCours = null;      // relevé en cours d'édition
+let photosForm = [];     // [{id, blob, url, nouvelle}]
+
+function radio(nom) { const e = document.querySelector(`input[name=${nom}]:checked`); return e ? e.value : ""; }
+function majVisibilite() {
+  const c = radio("constat"), libre = !enCours.zone;
+  $("blocSignal").classList.toggle("cache", c === "absent");
+  $("blocLu").classList.toggle("cache", !(libre || c === "different" || c === "illisible"));
+  $("titreLu").textContent = c === "illisible" ? "Ce que tu arrives à lire" : "Ce qui est écrit sur le panneau";
+  $("aideLu").classList.toggle("cache", libre);
+  $("blocEtat").classList.toggle("cache", !document.querySelector("#fSignal input[value=arrete_papier]:checked"));
+}
+document.querySelectorAll("input[name=constat], #fSignal input").forEach(e => e.onchange = majVisibilite);
+
+function ouvrirForm({ zone = null, releve = null }) {
+  carte.closePopup();
+  const z = releve ? releve.zone : zone;
+  enCours = releve ? structuredClone(releve) : { id:uid(), cree_le:new Date().toISOString(), zone:z ? instantane(z) : null };
+  $("fTitre").textContent = releve ? "Modifier le relevé" : z ? "Relevé · " + z.num : "Panneau hors carte";
+  $("fRappel").innerHTML = z ? "<b>Selon l'arrêté :</b><br>" + texteZone(z)
+    : "Panneau ou arrêté affiché qui n'est pas sur la carte. Prends une photo bien lisible et note ce que tu lis.";
+  document.querySelectorAll("input[name=constat]").forEach(e => e.checked = e.value === enCours.constat);
+  $("fConstat").classList.toggle("cache", !z);
+  if (!z && !enCours.constat) enCours.constat = "hors_carte";
+  const s = enCours.signalisation || [];
+  document.querySelectorAll("#fSignal input").forEach(e => e.checked = s.includes(e.value));
+  $("fEtat").value = enCours.etat_affiche || "";
+  const lu = enCours.lu || (z ? { numero:z.num, voie:z.voie, debut:z.debut, fin:z.fin, horaires:z.horaires || "", cote:z.cote || "",
+    troncon:[z.de, z.a].filter(Boolean).join(" → ") } : {});
+  $("fNumero").value = lu.numero || ""; $("fVoie").value = lu.voie || ""; $("fDebut").value = lu.debut || ""; $("fFin").value = lu.fin || "";
+  $("fHoraires").value = lu.horaires || ""; $("fCote").value = lu.cote || ""; $("fTroncon").value = lu.troncon || "";
+  $("fComment").value = enCours.commentaire || "";
+  $("bSupprimer").classList.toggle("cache", !releve);
+  photosForm.forEach(p => URL.revokeObjectURL(p.url)); photosForm = [];
+  Promise.all((enCours.photos || []).map(id => lire("photos", id))).then(ps => {
+    ps.filter(Boolean).forEach(p => photosForm.push({ id:p.id, blob:p.blob, url:URL.createObjectURL(p.blob) })); vignettes();
+  });
+  vignettes();
+  if (!releve) enCours.position = maPos ? { ...maPos } : null;
+  $("fPos").textContent = enCours.position ? `Position enregistrée : à ${enCours.position.precision_m} m près.` : "Position inconnue (localisation désactivée).";
+  majVisibilite();
+  $("form").style.display = "block"; $("form").scrollTop = 0;
+  history.pushState({ form:true }, "");
+}
+function instantane(z) {
+  const { geo, ...reste } = z;   // on garde l'arrêté tel qu'il était affiché au moment du relevé
+  return { ...reste, geo_precision:geo ? geo.precision : null };
+}
+function fermerForm() { $("form").style.display = "none"; enCours = null; }
+window.onpopstate = () => { if ($("form").style.display === "block") fermerForm(); };
+$("bAnnuler").onclick = () => history.back();
+
+function vignettes() {
+  const c = $("fPhotos"); c.innerHTML = "";
+  photosForm.forEach((p, i) => {
+    const d = document.createElement("div"); d.innerHTML = `<img src="${p.url}" alt="photo ${i + 1}"><button aria-label="Retirer">✕</button>`;
+    d.querySelector("button").onclick = () => { URL.revokeObjectURL(p.url); photosForm.splice(i, 1); vignettes(); };
+    c.appendChild(d);
+  });
+}
+async function ajouterPhotos(fichiers) {
+  for (const f of fichiers) {
+    try { const blob = await reduire(f); photosForm.push({ id:uid(), blob, url:URL.createObjectURL(blob), nouvelle:true }); }
+    catch (e) { toast("Photo illisible : " + e.message); }
+  }
+  vignettes();
+}
+$("bPhoto").onclick = () => $("iPhoto").click();
+$("bGalerie").onclick = () => $("iGalerie").click();
+$("iPhoto").onchange = e => { ajouterPhotos([...e.target.files]); e.target.value = ""; };
+$("iGalerie").onchange = e => { ajouterPhotos([...e.target.files]); e.target.value = ""; };
+
+$("bEnregistrer").onclick = async () => {
+  const r = enCours;
+  if (r.zone) { r.constat = radio("constat"); if (!r.constat) { toast("Choisis d'abord ce que tu vois sur place."); return; } }
+  r.signalisation = r.constat === "absent" ? [] : [...document.querySelectorAll("#fSignal input:checked")].map(e => e.value);
+  r.etat_affiche = r.signalisation.includes("arrete_papier") ? $("fEtat").value : "";
+  r.lu = $("blocLu").classList.contains("cache") ? null : { numero:$("fNumero").value.trim().toUpperCase(), voie:$("fVoie").value.trim(),
+    debut:$("fDebut").value, fin:$("fFin").value, horaires:$("fHoraires").value.trim(), cote:$("fCote").value, troncon:$("fTroncon").value.trim() };
+  r.commentaire = $("fComment").value.trim();
+  r.modifie_le = new Date().toISOString();
+  const anciennes = new Set(r.photos || []);
+  r.photos = photosForm.map(p => p.id);
+  try {
+    for (const p of photosForm) if (p.nouvelle) await ecrire("photos", { id:p.id, releve:r.id, blob:p.blob });
+    for (const id of anciennes) if (!r.photos.includes(id)) await effacer("photos", id);
+    delete r.exporte_le;   // modifié : à ré-exporter
+    await ecrire("releves", r);
+  } catch (e) { toast("Échec de l'enregistrement : " + e.message); return; }
+  toast("Relevé enregistré ✔"); history.back(); await rafraichir();
+};
+$("bSupprimer").onclick = async () => {
+  const r = enCours;
+  if (!r || !confirmerDeux($("bSupprimer"))) return;
+  for (const id of r.photos || []) await effacer("photos", id);
+  await effacer("releves", r.id); toast("Relevé supprimé"); history.back(); await rafraichir();
+};
+// double appui pour confirmer (pas de boîte de dialogue)
+function confirmerDeux(b) {
+  if (b.dataset.arme) { delete b.dataset.arme; b.textContent = b.dataset.txt; return true; }
+  b.dataset.txt = b.textContent; b.dataset.arme = 1; b.textContent = "Appuie encore pour confirmer";
+  setTimeout(() => { if (b.dataset.arme) { delete b.dataset.arme; b.textContent = b.dataset.txt; } }, 4000);
+  return false;
+}
+
+// ---------------------------------------------------------------- liste des relevés
+function afficherReleves() {
+  const c = $("mesReleves"); c.innerHTML = "";
+  const nonExp = releves.filter(r => !r.exporte_le).length;
+  $("compteur").textContent = `${releves.length} relevé(s), ${nonExp} à exporter`;
+  if (!releves.length) { c.innerHTML = `<p class="gris">Aucun relevé pour l'instant.</p>`; return; }
+  [...releves].sort((a, b) => b.cree_le.localeCompare(a.cree_le)).forEach(r => {
+    const d = document.createElement("div"); d.className = "fiche fait";
+    d.innerHTML = `<div><b>${esc(r.zone ? r.zone.voie : (r.lu && r.lu.voie) || "Panneau hors carte")}</b>
+      <small>${esc(r.zone ? r.zone.num : (r.lu && r.lu.numero) || "")} · ${esc(CONSTAT[r.constat] || "Hors carte")} · ${(r.photos || []).length} photo(s)
+      · ${new Date(r.cree_le).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}
+      · ${r.exporte_le ? "exporté" : "<b>à exporter</b>"}</small></div>`;
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Modifier";
+    b.onclick = () => ouvrirForm({ releve:r }); d.appendChild(b); c.appendChild(d);
+  });
+}
+async function rafraichir() { releves = await tous("releves"); afficherReleves(); dessiner(); listes(); }
+
+$("bEffacer").onclick = async () => {
+  const exp = releves.filter(r => r.exporte_le);
+  if (!exp.length) { toast("Aucun relevé exporté à effacer."); return; }
+  if (!confirmerDeux($("bEffacer"))) return;
+  for (const r of exp) { for (const id of r.photos || []) await effacer("photos", id); await effacer("releves", r.id); }
+  toast(exp.length + " relevé(s) effacé(s) du téléphone"); await rafraichir();
+};
+
+// ---------------------------------------------------------------- export ZIP (sans bibliothèque : ZIP « stocké »)
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(fichiers) {   // fichiers : [{nom, donnees:Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = []; let pos = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
+  for (const f of fichiers) {
+    const nom = enc.encode(f.nom), crc = crc32(f.donnees), n = f.donnees.length;
+    const h = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, nom.length, 2], [28, 0, 2]]
+      .forEach(([o, v, t]) => t === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+    parts.push(new Uint8Array(h.buffer), nom, f.donnees);
+    const c = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, nom.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, pos, 4]]
+      .forEach(([o, v, t]) => t === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    central.push(new Uint8Array(c.buffer), nom);
+    pos += 30 + nom.length + n;
+  }
+  const taille = central.reduce((s, u) => s + u.length, 0), fin = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, fichiers.length, 2], [10, fichiers.length, 2], [12, taille, 4], [16, pos, 4]]
+    .forEach(([o, v, t]) => t === 4 ? fin.setUint32(o, v, true) : fin.setUint16(o, v, true));
+  return new Blob([...parts, ...central, new Uint8Array(fin.buffer)], { type:"application/zip" });
+}
+
+$("bExporter").onclick = async () => {
+  const aExp = releves.filter(r => !r.exporte_le);
+  const lot = aExp.length ? aExp : releves;
+  if (!lot.length) { toast("Aucun relevé à exporter."); return; }
+  const fichiers = [];
+  for (const r of lot) for (const id of r.photos || []) {
+    const p = await lire("photos", id); if (p) fichiers.push({ nom:`photos/${id}.jpg`, donnees:new Uint8Array(await p.blob.arrayBuffer()) });
+  }
+  const json = { format:"rubalerte-releves/1", exporte_le:new Date().toISOString(), zones_maj:D ? D.maj : null, releves:lot };
+  fichiers.unshift({ nom:"releves.json", donnees:new TextEncoder().encode(JSON.stringify(json, null, 1)) });
+  const n = new Date(), p2 = x => String(x).padStart(2, "0");
+  const nom = `rubalerte-releves-${n.getFullYear()}${p2(n.getMonth() + 1)}${p2(n.getDate())}-${p2(n.getHours())}${p2(n.getMinutes())}.zip`;
+  const blob = zip(fichiers), fichier = new File([blob], nom, { type:"application/zip" });
+  let ok = false;
+  if (navigator.canShare && navigator.canShare({ files:[fichier] })) {
+    try { await navigator.share({ files:[fichier], title:nom }); ok = true; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  if (!ok) {   // repli : téléchargement dans le dossier Téléchargements du téléphone
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nom; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  const quand = new Date().toISOString();
+  for (const r of lot) { r.exporte_le = quand; await ecrire("releves", r); }
+  toast(`${lot.length} relevé(s) exporté(s) (${(blob.size / 1e6).toFixed(1)} Mo)`); await rafraichir();
+};
+
+// ---------------------------------------------------------------- démarrage
+$("bLibre").onclick = () => ouvrirForm({});
+(async () => {
+  try { await ouvrirBase(); } catch (e) { toast("Stockage impossible sur ce navigateur : " + e.message); return; }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();   // évite que Chrome efface les relevés
+  await chargerZones(); await rafraichir(); suivrePosition();
+})();
+</script>
+</body>
+</html>
