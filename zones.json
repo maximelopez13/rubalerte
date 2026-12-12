@@ -1,5 +1,5 @@
 {
- "maj": "12/12/2026 à 01:02",
+ "maj": "12/12/2026 à 01:30",
  "jour": "2026-12-12",
  "zones": [
   {
@@ -22,15 +22,11 @@
     "type": "ligne",
     "points": [
      [
-      43.260191,
-      5.387409
-     ],
-     [
-      43.260008,
-      5.387586
+      43.2600143,
+      5.3877061
      ]
     ],
-    "precision": "approximative"
+    "precision": "bonne"
    }
   },
   {
@@ -160,15 +156,18 @@
    "mobile": false,
    "phase": null,
    "geo": {
-    "type": "cercle",
+    "type": "ligne",
     "points": [
      [
-      43.287374,
-      5.379264
+      43.2876816,
+      5.3792246
+     ],
+     [
+      43.2871088,
+      5.3794665
      ]
     ],
-    "rayon": 25.0,
-    "precision": "approximative"
+    "precision": "bonne"
    }
   },
   {
