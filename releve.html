@@ -48,6 +48,10 @@
   .photos button { position:absolute; top:2px; right:2px; border:0; border-radius:50%; width:26px; height:26px; background:rgba(0,0,0,.6); color:#fff; }
   .bas { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #e0e0e0; padding:8px 12px calc(8px + env(safe-area-inset-bottom)); }
   .bas .btn { margin:0; }
+  .ligne { background:#fff; border:1px solid #ddd; border-radius:8px; padding:8px; margin:0 0 8px; position:relative; }
+  .ligne .suppr { position:absolute; top:4px; right:4px; border:0; background:none; font-size:18px; color:var(--gris); padding:4px 8px; }
+  .ligne input, .ligne select { margin-top:4px; }
+  .ligne .grille2 span { font-size:12px; color:var(--gris); }
   .cache { display:none !important; }
   #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 16px; border-radius:8px; z-index:3000; display:none; max-width:90vw; }
   a { color:var(--bleu); }
@@ -118,17 +122,11 @@
       <h2 id="titreLu">Ce qui est écrit sur le panneau</h2>
       <p class="gris" id="aideLu">Pré-rempli avec l'arrêté : corrige seulement ce qui diffère.</p>
       <div class="champ"><span>N° d'arrêté (T…)</span><input type="text" id="fNumero" autocapitalize="characters"></div>
-      <div class="champ"><span>Rue</span><input type="text" id="fVoie"></div>
-      <div class="grille2">
-        <div class="champ"><span>Du</span><input type="date" id="fDebut"></div>
-        <div class="champ"><span>Au</span><input type="date" id="fFin"></div>
-      </div>
-      <div class="champ"><span>Horaires (vide = toute la journée)</span><input type="text" id="fHoraires" placeholder="ex. 7h-17h"></div>
-      <div class="champ"><span>Côté</span>
-        <select id="fCote"><option value="">Je ne sais pas</option><option value="pair">Côté pair</option>
-          <option value="impair">Côté impair</option><option value="deux">Des deux côtés</option></select>
-      </div>
-      <div class="champ"><span>Tronçon (numéros, carrefours)</span><input type="text" id="fTroncon" placeholder="ex. du n°12 au n°30"></div>
+      <div class="champ"><span>Rues concernées</span><div id="fRues"></div>
+        <button class="btn" id="bAjRue" type="button">＋ Ajouter une rue</button></div>
+      <div class="champ"><span>Périodes d'interdiction</span><div id="fPeriodes"></div>
+        <button class="btn" id="bAjPer" type="button">＋ Ajouter une période</button></div>
+      <div class="champ"><span>Horaires chaque jour (vide = toute la journée)</span><input type="text" id="fHoraires" placeholder="ex. 7h-17h"></div>
     </div>
 
     <div class="champ"><span>Commentaire</span><textarea id="fComment" placeholder="ce qui t'a surpris, ce qui manque…"></textarea></div>
@@ -295,6 +293,38 @@ async function reduire(fichier) {
 let enCours = null;      // relevé en cours d'édition
 let photosForm = [];     // [{id, blob, url, nouvelle}]
 
+const numeroT = v => { v = v.trim().toUpperCase().replace(/\s/g, ""); return /^\d{7}$/.test(v) ? "T" + v : v; };   // « 2606633 » -> « T2606633 »
+function positionUnique() {
+  return new Promise(ok => {
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(p => ok({ lat:p.coords.latitude, lon:p.coords.longitude, precision_m:Math.round(p.coords.accuracy) }),
+      () => ok(null), { enableHighAccuracy:true, timeout:8000, maximumAge:30000 });
+  });
+}
+const OPT_COTE = `<option value="">Côté : je ne sais pas</option><option value="pair">Côté pair</option>
+  <option value="impair">Côté impair</option><option value="deux">Des deux côtés</option>`;
+function supprLigne(div) { const b = document.createElement("button"); b.type = "button"; b.className = "suppr"; b.textContent = "✕";
+  b.setAttribute("aria-label", "Retirer"); b.onclick = () => div.remove(); div.appendChild(b); }
+function ligneRue(v = {}) {
+  const d = document.createElement("div"); d.className = "ligne rue";
+  d.innerHTML = `<input type="text" class="voie" placeholder="Rue (ex. rue Grignan)" style="width:calc(100% - 34px)">
+    <select class="cote">${OPT_COTE}</select><input type="text" class="troncon" placeholder="Tronçon : en totalité, du n°12 au n°30, entre la rue X et la rue Y…">`;
+  d.querySelector(".voie").value = v.voie || ""; d.querySelector(".cote").value = v.cote || ""; d.querySelector(".troncon").value = v.troncon || "";
+  supprLigne(d); $("fRues").appendChild(d); return d;
+}
+function lignePeriode(v = {}) {
+  const d = document.createElement("div"); d.className = "ligne periode";
+  d.innerHTML = `<div class="grille2" style="width:calc(100% - 30px)"><label><span>Du</span><input type="date" class="debut"></label>
+    <label><span>à (heure, facultatif)</span><input type="time" class="hdebut"></label>
+    <label><span>Au</span><input type="date" class="fin"></label><label><span>à (heure, facultatif)</span><input type="time" class="hfin"></label></div>`;
+  ["debut", "hdebut", "fin", "hfin"].forEach(k => d.querySelector("." + k).value = v[k] || "");
+  d.querySelector(".debut").onchange = e => { const f = d.querySelector(".fin"); if (!f.value || f.value < e.target.value) f.value = e.target.value; };
+  supprLigne(d); $("fPeriodes").appendChild(d); return d;
+}
+$("bAjRue").onclick = () => ligneRue().querySelector(".voie").focus();
+$("bAjPer").onclick = () => lignePeriode();
+const lignes = (cont, cles) => [...$(cont).children].map(d => Object.fromEntries(cles.map(k => [k, d.querySelector("." + k).value.trim()])))
+  .filter(o => Object.values(o).some(Boolean));
 function radio(nom) { const e = document.querySelector(`input[name=${nom}]:checked`); return e ? e.value : ""; }
 function majVisibilite() {
   const c = radio("constat"), libre = !enCours.zone;
@@ -319,10 +349,13 @@ function ouvrirForm({ zone = null, releve = null }) {
   const s = enCours.signalisation || [];
   document.querySelectorAll("#fSignal input").forEach(e => e.checked = s.includes(e.value));
   $("fEtat").value = enCours.etat_affiche || "";
-  const lu = enCours.lu || (z ? { numero:z.num, voie:z.voie, debut:z.debut, fin:z.fin, horaires:z.horaires || "", cote:z.cote || "",
-    troncon:[z.de, z.a].filter(Boolean).join(" → ") } : {});
-  $("fNumero").value = lu.numero || ""; $("fVoie").value = lu.voie || ""; $("fDebut").value = lu.debut || ""; $("fFin").value = lu.fin || "";
-  $("fHoraires").value = lu.horaires || ""; $("fCote").value = lu.cote || ""; $("fTroncon").value = lu.troncon || "";
+  const lu = enCours.lu || (z ? { numero:z.num, horaires:z.horaires || "",
+    rues:[{ voie:z.voie, cote:z.cote || "", troncon:[z.de, z.a].filter(Boolean).join(" → ") }], periodes:[{ debut:z.debut, fin:z.fin }] } : {});
+  const rues = lu.rues || (lu.voie || lu.cote || lu.troncon ? [{ voie:lu.voie, cote:lu.cote, troncon:lu.troncon }] : []);   // anciens relevés
+  const pers = lu.periodes || (lu.debut || lu.fin ? [{ debut:lu.debut, fin:lu.fin }] : []);
+  $("fNumero").value = lu.numero || ""; $("fHoraires").value = lu.horaires || "";
+  $("fRues").innerHTML = ""; (rues.length ? rues : [{}]).forEach(ligneRue);
+  $("fPeriodes").innerHTML = ""; (pers.length ? pers : [{}]).forEach(lignePeriode);
   $("fComment").value = enCours.commentaire || "";
   $("bSupprimer").classList.toggle("cache", !releve);
   photosForm.forEach(p => URL.revokeObjectURL(p.url)); photosForm = [];
@@ -369,8 +402,15 @@ $("bEnregistrer").onclick = async () => {
   if (r.zone) { r.constat = radio("constat"); if (!r.constat) { toast("Choisis d'abord ce que tu vois sur place."); return; } }
   r.signalisation = r.constat === "absent" ? [] : [...document.querySelectorAll("#fSignal input:checked")].map(e => e.value);
   r.etat_affiche = r.signalisation.includes("arrete_papier") ? $("fEtat").value : "";
-  r.lu = $("blocLu").classList.contains("cache") ? null : { numero:$("fNumero").value.trim().toUpperCase(), voie:$("fVoie").value.trim(),
-    debut:$("fDebut").value, fin:$("fFin").value, horaires:$("fHoraires").value.trim(), cote:$("fCote").value, troncon:$("fTroncon").value.trim() };
+  if (!r.position) r.position = maPos ? { ...maPos } : await positionUnique();   // GPS pas encore prêt à l'ouverture du formulaire
+  if ($("blocLu").classList.contains("cache")) r.lu = null;
+  else {
+    const rues = lignes("fRues", ["voie", "cote", "troncon"]), periodes = lignes("fPeriodes", ["debut", "hdebut", "fin", "hfin"]);
+    const r0 = rues[0] || {}, p0 = periodes[0] || {};
+    // voie/cote/troncon/debut/fin = 1re rue et 1re période (lecture simple, compatibilité)
+    r.lu = { numero:numeroT($("fNumero").value), horaires:$("fHoraires").value.trim(), rues, periodes,
+      voie:r0.voie || "", cote:r0.cote || "", troncon:r0.troncon || "", debut:p0.debut || "", fin:p0.fin || "" };
+  }
   r.commentaire = $("fComment").value.trim();
   r.modifie_le = new Date().toISOString();
   const anciennes = new Set(r.photos || []);
@@ -405,7 +445,7 @@ function afficherReleves() {
   if (!releves.length) { c.innerHTML = `<p class="gris">Aucun relevé pour l'instant.</p>`; return; }
   [...releves].sort((a, b) => b.cree_le.localeCompare(a.cree_le)).forEach(r => {
     const d = document.createElement("div"); d.className = "fiche fait";
-    d.innerHTML = `<div><b>${esc(r.zone ? r.zone.voie : (r.lu && r.lu.voie) || "Panneau hors carte")}</b>
+    d.innerHTML = `<div><b>${esc(r.zone ? r.zone.voie : (r.lu && r.lu.voie) || "Panneau hors carte")}${r.lu && r.lu.rues && r.lu.rues.length > 1 ? ` + ${r.lu.rues.length - 1} rue(s)` : ""}</b>
       <small>${esc(r.zone ? r.zone.num : (r.lu && r.lu.numero) || "")} · ${esc(CONSTAT[r.constat] || "Hors carte")} · ${(r.photos || []).length} photo(s)
       · ${new Date(r.cree_le).toLocaleString("fr-FR", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })}
       · ${r.exporte_le ? "exporté" : "<b>à exporter</b>"}</small></div>`;
