@@ -1,6 +1,6 @@
 {
- "maj": "12/12/2026 à 10:29",
- "jour": "2026-12-12",
+ "maj": "13/12/2026 à 07:12",
+ "jour": "2026-12-13",
  "zones": [
   {
    "num": "T2606759",
@@ -229,34 +229,6 @@
       5.3818832
      ]
     ],
-    "precision": "bonne"
-   }
-  },
-  {
-   "num": "T2606559",
-   "titre": "Cours Pierre Puget - Du 8 décembre au 12 décembre 2026",
-   "arr": "6e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/T2606559%20COURS%20PIERRE%20PUGET%2013006_Page_1.jpg",
-   "statut": "en_cours",
-   "voie": "COURS PIERRE PUGET",
-   "cote": "pair",
-   "de": "n°29",
-   "a": null,
-   "debut": "2026-12-08",
-   "fin": "2026-12-12",
-   "horaires": null,
-   "emplacement": "terre-plein central",
-   "mobile": false,
-   "phase": null,
-   "geo": {
-    "type": "cercle",
-    "points": [
-     [
-      43.290168,
-      5.375386
-     ]
-    ],
-    "rayon": 15,
     "precision": "bonne"
    }
   },
@@ -743,6 +715,34 @@
    "arr": "6e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606045.docboulevard-notre-dame-rue-bonnefoy-rue-de-montevideo-rue-dragon-marseille-6e-arrondissement_page_1.jpg",
    "statut": "en_cours",
+   "voie": "RUE DE MONTEVIDEO",
+   "cote": "deux",
+   "de": "BOULEVARD NOTRE DAME",
+   "a": "n°32",
+   "debut": "2026-10-31",
+   "fin": "2026-12-18",
+   "horaires": null,
+   "emplacement": null,
+   "mobile": false,
+   "phase": 3,
+   "geo": {
+    "type": "cercle",
+    "points": [
+     [
+      43.285931,
+      5.374631
+     ]
+    ],
+    "rayon": 25.0,
+    "precision": "approximative"
+   }
+  },
+  {
+   "num": "T2606045",
+   "titre": "Boulevard Notre Dame/Rue Bonnefoy/Rue de Montevideo/Rue Dragon - Du 31 octobre au 18 décembre",
+   "arr": "6e",
+   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606045.docboulevard-notre-dame-rue-bonnefoy-rue-de-montevideo-rue-dragon-marseille-6e-arrondissement_page_1.jpg",
+   "statut": "en_cours",
    "voie": "RUE BONNEFOY",
    "cote": "deux",
    "de": "n°26",
@@ -1181,13 +1181,14 @@
    "mobile": false,
    "phase": 11,
    "geo": {
-    "type": "point",
+    "type": "cercle",
     "points": [
      [
-      43.290456,
-      5.388352
+      43.2927647,
+      5.3882898
      ]
     ],
+    "rayon": 25.0,
     "precision": "approximative"
    }
   },
@@ -1322,15 +1323,22 @@
    "mobile": false,
    "phase": 3,
    "geo": {
-    "type": "cercle",
+    "type": "ligne",
     "points": [
      [
-      43.285785,
-      5.379359
+      43.2851054,
+      5.3797844
+     ],
+     [
+      43.2854853,
+      5.379593
+     ],
+     [
+      43.2859996,
+      5.3793036
      ]
     ],
-    "rayon": 25.0,
-    "precision": "approximative"
+    "precision": "bonne"
    }
   },
   {
@@ -1617,24 +1625,6 @@
    "emplacement": null,
    "mobile": false,
    "phase": null,
-   "geo": null
-  },
-  {
-   "num": "T2606045",
-   "titre": "Boulevard Notre Dame/Rue Bonnefoy/Rue de Montevideo/Rue Dragon - Du 31 octobre au 18 décembre",
-   "arr": "6e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606045.docboulevard-notre-dame-rue-bonnefoy-rue-de-montevideo-rue-dragon-marseille-6e-arrondissement_page_1.jpg",
-   "statut": "en_cours",
-   "voie": "RUE DE MONTEVIDEO",
-   "cote": "deux",
-   "de": "BOULEVARD NOTRE DAME",
-   "a": "n°32",
-   "debut": "2026-10-31",
-   "fin": "2026-12-18",
-   "horaires": null,
-   "emplacement": null,
-   "mobile": false,
-   "phase": 3,
    "geo": null
   },
   {
