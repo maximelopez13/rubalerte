@@ -1,6 +1,6 @@
 {
- "maj": "13/12/2026 à 07:12",
- "jour": "2026-12-13",
+ "maj": "14/12/2026 à 07:14",
+ "jour": "2026-12-14",
  "zones": [
   {
    "num": "T2606759",
@@ -144,7 +144,7 @@
    "titre": "Rue Paradis - Rue Vincent Courdouan - Du 14 décembre au 18 décembre 2026",
    "arr": "6e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/T2606683%20RUE%20PARADIS%20RUE%20VINCENT%20COURDOUAN%2013006_Page_1.jpg",
-   "statut": "bientot",
+   "statut": "en_cours",
    "voie": "RUE PARADIS",
    "cote": "pair",
    "de": "RUE VINCENT COURDOUAN",
@@ -766,6 +766,34 @@
    }
   },
   {
+   "num": "T2606004",
+   "titre": "Boulevard Herriot - Du 23 novembre au 23 décembre 2026",
+   "arr": "8e",
+   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606004-boulevard-edouard-herriot-13008-1_page_1.jpg",
+   "statut": "en_cours",
+   "voie": "BOULEVARD EDOUARD HERRIOT",
+   "cote": "pair",
+   "de": "n°8",
+   "a": null,
+   "debut": "2026-11-23",
+   "fin": "2026-12-18",
+   "horaires": null,
+   "emplacement": null,
+   "mobile": false,
+   "phase": null,
+   "geo": {
+    "type": "cercle",
+    "points": [
+     [
+      43.27266,
+      5.389726
+     ]
+    ],
+    "rayon": 25.0,
+    "precision": "bonne"
+   }
+  },
+  {
    "num": "T2606000",
    "titre": "Rue de Cluny - Du 5 novembre au 18 décembre 2026",
    "arr": "8e",
@@ -864,13 +892,14 @@
    "mobile": false,
    "phase": null,
    "geo": {
-    "type": "point",
+    "type": "cercle",
     "points": [
      [
-      43.292767,
-      5.387598
+      43.2927647,
+      5.3882898
      ]
     ],
+    "rayon": 25.0,
     "precision": "approximative"
    }
   },
@@ -1622,24 +1651,6 @@
    "debut": "2026-12-01",
    "fin": "2027-03-01",
    "horaires": "07:00-18:00",
-   "emplacement": null,
-   "mobile": false,
-   "phase": null,
-   "geo": null
-  },
-  {
-   "num": "T2606004",
-   "titre": "Boulevard Herriot - Du 23 novembre au 23 décembre 2026",
-   "arr": "8e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606004-boulevard-edouard-herriot-13008-1_page_1.jpg",
-   "statut": "en_cours",
-   "voie": "BOULEVARD EDOUARD HERRIOT",
-   "cote": "pair",
-   "de": "n°8",
-   "a": null,
-   "debut": "2026-11-23",
-   "fin": "2026-12-18",
-   "horaires": null,
    "emplacement": null,
    "mobile": false,
    "phase": null,
