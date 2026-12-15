@@ -1,6 +1,6 @@
 {
- "maj": "14/12/2026 à 07:14",
- "jour": "2026-12-14",
+ "maj": "15/12/2026 à 07:00",
+ "jour": "2026-12-15",
  "zones": [
   {
    "num": "T2606759",
@@ -594,33 +594,6 @@
      ]
     ],
     "rayon": 15,
-    "precision": "approximative"
-   }
-  },
-  {
-   "num": "T2606186",
-   "titre": "Boulevard Baptistin Cayol - Du 8 décembre au 14 décembre 2026",
-   "arr": "8e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606186-boulevard-baptistin-cayol-13008_page_1.jpg",
-   "statut": "en_cours",
-   "voie": "BOULEVARD BAPTISTIN CAYOL",
-   "cote": "deux",
-   "de": "'AVENUE DE HAMBOURG",
-   "a": "la",
-   "debut": "2026-12-08",
-   "fin": "2026-12-14",
-   "horaires": null,
-   "emplacement": null,
-   "mobile": false,
-   "phase": null,
-   "geo": {
-    "type": "point",
-    "points": [
-     [
-      43.249312,
-      5.38371
-     ]
-    ],
     "precision": "approximative"
    }
   },
