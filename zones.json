@@ -1,6 +1,6 @@
 {
- "maj": "16/12/2026 à 07:14",
- "jour": "2026-12-16",
+ "maj": "17/12/2026 à 07:14",
+ "jour": "2026-12-17",
  "zones": [
   {
    "num": "T2606759",
@@ -614,13 +614,14 @@
    "mobile": true,
    "phase": null,
    "geo": {
-    "type": "point",
+    "type": "cercle",
     "points": [
      [
-      43.283495,
-      5.373609
+      43.2837587,
+      5.3730806
      ]
     ],
+    "rayon": 25.0,
     "precision": "approximative"
    }
   },
@@ -1661,13 +1662,6 @@
    "titre": "Boulevard de Louvain - Du 14 décembre au 18 décembre 2026",
    "arr": "8e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/T2606549%20BOULEVARD%20DE%20LOUVAIN%2013008_Page_2.jpg",
-   "pourquoi": "texte non compris"
-  },
-  {
-   "num": "T2606443",
-   "titre": "Rue Albert Chabanon - Le 16 décembre 2026",
-   "arr": "6e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606443-rue-albert-chabanon-13006._page_1.jpg",
    "pourquoi": "texte non compris"
   },
   {
