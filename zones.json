@@ -1,6 +1,6 @@
 {
- "maj": "17/12/2026 à 07:14",
- "jour": "2026-12-17",
+ "maj": "18/12/2026 à 07:02",
+ "jour": "2026-12-18",
  "zones": [
   {
    "num": "T2606759",
@@ -1595,24 +1595,6 @@
  ],
  "non_placees": [
   {
-   "num": "T2606477",
-   "titre": "Allée latérale paire du Bd Michelet - Du 3 au 17 décembre 2026",
-   "arr": "8e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2606477-allee-laterale-paire-du-boulevard-michelet-13008_page_1.jpg",
-   "statut": "en_cours",
-   "voie": "ALLEE LATERALE PAIRE DU BOULEVARD MICHELET",
-   "cote": "pair",
-   "de": "n°2",
-   "a": "ALLEE LATERALE IMPAIRE PRADO PLAGE",
-   "debut": "2026-12-03",
-   "fin": "2026-12-17",
-   "horaires": null,
-   "emplacement": null,
-   "mobile": false,
-   "phase": null,
-   "geo": null
-  },
-  {
    "num": "T2606447",
    "titre": "Allée latérale impaire Prado/Castellane - Bd de Louvain - Du 1 er décembre 2026 au 1 mars 2027",
    "arr": "8e",
@@ -1650,13 +1632,6 @@
   }
  ],
  "a_verifier": [
-  {
-   "num": "T2606760",
-   "titre": "Boulevard Louvain - Du 7 au 17 décembre 2026",
-   "arr": "8e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/T2606760%20BOULEVARD%20DE%20LOUVAIN%2013008_Page_1.jpg",
-   "pourquoi": "texte non compris"
-  },
   {
    "num": "T2606549",
    "titre": "Boulevard de Louvain - Du 14 décembre au 18 décembre 2026",
