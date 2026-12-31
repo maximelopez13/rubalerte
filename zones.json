@@ -1,6 +1,6 @@
 {
- "maj": "30/12/2026 à 07:10",
- "jour": "2026-12-30",
+ "maj": "31/12/2026 à 07:12",
+ "jour": "2026-12-31",
  "zones": [
   {
    "num": "T2606949",
@@ -289,34 +289,6 @@
      ]
     ],
     "rayon": 20.0,
-    "precision": "bonne"
-   }
-  },
-  {
-   "num": "T2606791",
-   "titre": "Avenue Beau Pin - Du 8 au 30 décembre 2026",
-   "arr": "8e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/inline-images/T2606791%20AVENUE%20BEAU%20PIN%2013008_Page_1.jpg",
-   "statut": "en_cours",
-   "voie": "AVENUE BEAU PIN",
-   "cote": "deux",
-   "de": "n°24",
-   "a": null,
-   "debut": "2026-12-08",
-   "fin": "2026-12-30",
-   "horaires": null,
-   "emplacement": null,
-   "mobile": false,
-   "phase": null,
-   "geo": {
-    "type": "cercle",
-    "points": [
-     [
-      43.24069,
-      5.381222
-     ]
-    ],
-    "rayon": 15,
     "precision": "bonne"
    }
   },
