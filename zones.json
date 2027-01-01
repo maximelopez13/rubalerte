@@ -1,13 +1,13 @@
 {
- "maj": "31/12/2026 à 07:12",
- "jour": "2026-12-31",
+ "maj": "01/01/2027 à 07:04",
+ "jour": "2027-01-01",
  "zones": [
   {
    "num": "T2606949",
    "titre": "Rue Callelongue - Du 8 au 29 janvier 2027",
    "arr": "8e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/inline-images/T2606949%20rue%20callelongue_Page_1.jpg",
-   "statut": "plus_tard",
+   "statut": "bientot",
    "voie": "RUE CALLELONGUE",
    "cote": "pair",
    "de": "n°2",
@@ -146,7 +146,7 @@
    "titre": "Boulevard Rabatau - Rue Raymond Teisseire - Square Paul Mélizan - Du 1er janvier au 31 mai 2027",
    "arr": "8e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/inline-images/T2606818%20BOULEVARD%20RABATAU-%20RUE%20RAYMOND%20TEISSEIRE%20-%20SQUARE%20PAUL%20MELIZAN%2013008_Page_1_0.jpg",
-   "statut": "bientot",
+   "statut": "en_cours",
    "voie": "BOULEVARD RABATAU 2A",
    "cote": "impair",
    "de": "RUE DU ROUET",
@@ -174,7 +174,7 @@
    "titre": "Boulevard Rabatau - Rue Raymond Teisseire - Square Paul Mélizan - Du 1er janvier au 31 mai 2027",
    "arr": "8e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/inline-images/T2606818%20BOULEVARD%20RABATAU-%20RUE%20RAYMOND%20TEISSEIRE%20-%20SQUARE%20PAUL%20MELIZAN%2013008_Page_1_0.jpg",
-   "statut": "bientot",
+   "statut": "en_cours",
    "voie": "BOULEVARD RABATAU 2A",
    "cote": null,
    "de": "BOULEVARD RABATAU",
@@ -213,7 +213,7 @@
    "titre": "Boulevard Rabatau - Rue Raymond Teisseire - Square Paul Mélizan - Du 1er janvier au 31 mai 2027",
    "arr": "8e",
    "scan": "https://mairie-marseille6-8.fr/sites/default/files/inline-images/T2606818%20BOULEVARD%20RABATAU-%20RUE%20RAYMOND%20TEISSEIRE%20-%20SQUARE%20PAUL%20MELIZAN%2013008_Page_1_0.jpg",
-   "statut": "bientot",
+   "statut": "en_cours",
    "voie": "RUE RAYMOND TEISSEIRE",
    "cote": null,
    "de": "BOULEVARD RABATAU",
@@ -743,61 +743,6 @@
      [
       43.2846297,
       5.3781994
-     ]
-    ],
-    "precision": "bonne"
-   }
-  },
-  {
-   "num": "T2605652",
-   "titre": "Rue de Rome - Du 22 octobre au 31 décembre 2026",
-   "arr": "6e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/t2605652-rue-de-rome-13006._page_1.jpg",
-   "statut": "en_cours",
-   "voie": "RUE DE ROME",
-   "cote": "pair",
-   "de": "n°188",
-   "a": null,
-   "debut": "2026-10-22",
-   "fin": "2026-12-31",
-   "horaires": null,
-   "emplacement": null,
-   "mobile": false,
-   "phase": null,
-   "geo": {
-    "type": "cercle",
-    "points": [
-     [
-      43.287037,
-      5.382977
-     ]
-    ],
-    "rayon": 15,
-    "precision": "bonne"
-   }
-  },
-  {
-   "num": "T2600453",
-   "titre": "Rue du Rouet - Du 23 janvier au 31 décembre 2026",
-   "arr": "8e",
-   "scan": "https://mairie-marseille6-8.fr/sites/default/files/inline-images/t2600453.rue-du-rouet1-_arreter-mise-en-securite_-13008-_page_1.jpg",
-   "statut": "en_cours",
-   "voie": "RUE DU ROUET",
-   "cote": "impair",
-   "de": "n°131",
-   "a": "n°133",
-   "debut": "2026-01-23",
-   "fin": "2026-12-31",
-   "horaires": null,
-   "emplacement": null,
-   "mobile": false,
-   "phase": null,
-   "geo": {
-    "type": "ligne",
-    "points": [
-     [
-      43.2794315,
-      5.391207
      ]
     ],
     "precision": "bonne"
